@@ -1,179 +1,106 @@
-# ⚡ Multi-User Digital Wallet Enterprise System
+# BlueVault Digital Wallet ⚡
 
-A high-performance, concurrent **Multi-User Digital Wallet System** engineered in **Java 17+** adhering strictly to Object-Oriented Programming (OOP) paradigms, multithreading synchronization, deadlock-free concurrency control, and Java Collections. 
-
-The project also comes with **full Vercel hosting support** (a modern Web Dashboard + Interactive Console Emulator powered by Vercel Serverless Functions).
+A modern, concurrency-safe, multi-user digital wallet system supporting role-based transaction limits, deposits, peer-to-peer transfers, withdrawals, and immutable audit logs. Built for full local execution and seamless cloud deployment on **Vercel**.
 
 ---
 
-## 🌟 Key Features
+## 🚀 Key Capabilities
 
-1. **Multi-User Category Tiers with Tailored Policies**:
-   - **Standard**: $1,000/tx limit, $2,500/day limit, 0.5% cashback, 1.5% fee, $0 overdraft.
-   - **Silver**: $5,000/tx limit, $15,000/day limit, 1.5% cashback, 1.0% fee, $100 overdraft buffer.
-   - **Gold**: $20,000/tx limit, $50,000/day limit, 3.0% cashback, 0.5% fee, $500 overdraft buffer, free withdrawals.
-   - **Platinum VIP**: $100,000/tx limit, $300,000/day limit, 5.0% cashback, ZERO fees, $2,000 overdraft line, instant priority queue.
-
-2. **Core Financial Wallet Operations**:
-   - **Deposit Money**: Instant thread-safe credit to wallet balance.
-   - **Withdraw Money**: Daily limit check, fee deduction, and overdraft validation.
-   - **Inter-Wallet Transfers**: Atomic transfer with cashback auto-credit to the sender.
-   - **Transaction Ledger & Statements**: Immutable timestamped records with fees and counterparty IDs.
-
-3. **Concurrency & Deadlock Prevention**:
-   - **Deterministic Lexicographical Lock Ordering**: When accounts A and B transfer simultaneously to each other (A&rarr;B and B&rarr;A), naive locking causes a circular-wait deadlock. This system sorts account identifiers before acquiring locks, mathematically eliminating deadlocks.
-   - **Fair ReentrantLocks**: Starvation prevention with FIFO queueing.
-   - **Thread-safe Java Collections**: `ConcurrentHashMap` for accounts and `CopyOnWriteArrayList` for audit histories.
-   - **Stress Test Suite**: Verifies money conservation across 300+ concurrent operations.
-
-4. **Two Operating Modes**:
-   - **Pure Java CLI Application**: Menu-driven terminal interface (`Main.java`).
-   - **Vercel Cloud Deployment**: Interactive web dashboard and terminal emulator (`vercel.json` + `api/wallet.js` + `public/`).
+- **Multi-User Category Tiers**:
+  - **Standard**: $2,500 deposit limit · $500 transfer limit · $500 withdraw limit · $1,500 daily limit · $10,000 max balance.
+  - **Premium**: $10,000 deposit limit · $2,500 transfer limit · $2,000 withdraw limit · $7,500 daily limit · $50,000 max balance.
+  - **Business**: $50,000 deposit limit · $15,000 transfer limit · $10,000 withdraw limit · $30,000 daily limit · $200,000 max balance.
+- **Core Wallet Operations**:
+  - Instant account funding (Deposit).
+  - Atomic peer-to-peer transfers with real-time recipient lookup (Account Number, Email, or Name).
+  - Fast withdrawals with destination labelling.
+  - Tier upgrade and downgrade with dynamic limit recalculation.
+  - Transaction history statements with search, filtering, and timestamping.
+- **Security & Integrity**:
+  - HMAC-SHA256 authenticated session tokens.
+  - Idempotency key tracking to eliminate duplicate submissions.
+  - Strict balance conservation and daily outflow limit checks.
+- **Vercel Native**:
+  - Configured with `vercel.json` and serverless API handlers in `api/index.ts`.
+  - Production Vite React frontend served from `dist/`.
 
 ---
 
-## 🏛️ Object-Oriented Programming (OOP) Architecture
+## 👥 Demo Pre-Seeded Accounts
 
-| OOP Principle | Implementation in Code |
-| :--- | :--- |
-| **Abstraction** | `UserAccount` and `CashbackPolicy` interfaces hide low-level complexities; `AbstractUserAccount` defines the abstract template for financial transactions. |
-| **Inheritance** | `StandardUserAccount`, `SilverUserAccount`, `GoldUserAccount`, and `PlatinumUserAccount` inherit core transaction flow and locking from `AbstractUserAccount`. |
-| **Polymorphism** | Dynamic method dispatch evaluates category-specific fees (`calculateFee`), cashbacks (`calculateCashback`), and privilege benefits based on the runtime user tier. |
-| **Encapsulation** | Sensitive state (`balance`, `dailySpent`, `lock`) is strictly `private`. Mutators enforce boundary checks; transactions are stored in unmodifiable lists. |
-| **Exception Hierarchy** | Custom exceptions: `InsufficientFundsException`, `DailyLimitExceededException`, `TransactionLimitExceededException`, `AccountNotFoundException`, `SelfTransferException`. |
+| User | Email | Password | Tier | Account # | Initial Balance |
+| :--- | :--- | :--- | :---: | :---: | :---: |
+| **Alice Johnson** | `alice@bluevault.demo` | `Password123!` | Standard | `BV-1001` | $1,850.00 |
+| **Marcus Chen** | `marcus@bluevault.demo` | `Password123!` | Premium | `BV-1002` | $8,420.50 |
+| **Elena Rostova** | `elena@bluevault.demo` | `Password123!` | Business | `BV-1003` | $34,750.00 |
+
+*You can also register a brand new wallet account at any time from the authentication view.*
 
 ---
 
-## 📂 Project Structure
+## 🛠️ Project Structure
 
 ```
-d:\multi-user wallet/
-├── pom.xml                                  # Maven project configuration
-├── digital-wallet.jar                       # Pre-compiled executable JAR
 ├── src/
-│   ├── main/java/com/wallet/
-│   │   ├── Main.java                        # CLI application entry point
-│   │   ├── model/                           # Domain entities & tier classes
-│   │   │   ├── UserCategory.java            # Tier limits, cashbacks, privileges enum
-│   │   │   ├── TransactionType.java         # DEPOSIT, WITHDRAWAL, TRANSFER_OUT/IN, CASHBACK
-│   │   │   ├── Transaction.java             # Immutable audit record
-│   │   │   ├── UserAccount.java             # Interface contract
-│   │   │   ├── AbstractUserAccount.java     # Base class with locking & validation
-│   │   │   ├── StandardUserAccount.java     # Standard tier subclass
-│   │   │   ├── SilverUserAccount.java       # Silver tier subclass
-│   │   │   ├── GoldUserAccount.java         # Gold tier subclass
-│   │   │   └── PlatinumUserAccount.java     # Platinum VIP tier subclass
-│   │   ├── policy/                          # Dynamic cashback strategies
-│   │   ├── exception/                       # Custom wallet exceptions
-│   │   ├── repository/                      # Thread-safe ConcurrentHashMap repositories
-│   │   ├── service/                         # WalletService with deadlock-free transfers
-│   │   ├── concurrency/                     # Multi-threaded stress simulation harness
-│   │   └── ui/                              # Menu-driven console UI
-│   └── test/java/com/wallet/
-│       └── WalletSystemTest.java            # Automated test & concurrency verification
-├── public/                                  # Vercel Frontend UI & Web Console Emulator
-│   ├── index.html
-│   ├── style.css
-│   └── app.js
+│   ├── components/                # React UI views
+│   │   ├── AuthView.tsx           # Login / Register with 1-click demo logins
+│   │   ├── DashboardView.tsx      # Main account overview & quick actions
+│   │   ├── ProfileView.tsx        # Profile & category tier upgrade
+│   │   ├── Sidebar.tsx            # Navigation bar & responsive drawer
+│   │   ├── TransactionForms.tsx   # Deposit, Transfer, and Withdraw forms
+│   │   ├── TransactionHistoryView.tsx # Ledger table with search & filters
+│   │   └── WalletBalanceView.tsx  # Balance metrics & category comparison
+│   ├── utils/
+│   │   └── format.ts              # Currency, date, and label formatting
+│   ├── types.ts                   # Domain types & interfaces
+│   ├── api.ts                     # Frontend HTTP client & idempotency
+│   ├── App.tsx                    # Root UI controller
+│   ├── main.tsx                   # React DOM entry point
+│   └── index.css                  # Tailwind CSS v4 styling
+├── server/
+│   └── walletStore.ts             # Concurrency-safe in-memory wallet store
+├── server.ts                      # Express API & Vite dev server
 ├── api/
-│   └── wallet.js                            # Vercel Serverless Function API
-├── vercel.json                              # Vercel deployment configuration
-├── server.js                                # Local zero-dependency web test server
-└── package.json                             # Node.js descriptor for Vercel
+│   └── index.ts                   # Vercel Serverless Function entry point
+├── index.html                     # Vite HTML entry
+├── vite.config.ts                 # Vite bundler configuration
+├── tsconfig.json                  # TypeScript compiler settings
+├── vercel.json                    # Vercel deployment routes
+└── package.json                   # Dependencies and scripts
 ```
 
 ---
 
-## 🚀 Running the Java System Locally
+## 💻 Local Development
 
-### Option 1: Run Pre-compiled Executable JAR
+### 1. Install Dependencies
 ```bash
-java -jar digital-wallet.jar
+npm install
 ```
 
-### Option 2: Compile and Run via `javac` / `java`
+### 2. Start Development Server
 ```bash
-# Compile all Java sources
-javac -d bin src/main/java/com/wallet/**/*.java src/main/java/com/wallet/*.java
-
-# Run CLI Menu Application
-java -cp bin com.wallet.Main
-
-# Run Automated Verification & Concurrency Test Suite
-java -cp bin com.wallet.WalletSystemTest
+npm run dev
+# Opens on http://localhost:3000 with Vite HMR + Express API
 ```
 
-### Option 3: Run via Maven
+### 3. Build for Production
 ```bash
-mvn clean compile exec:java -Dexec.mainClass="com.wallet.Main"
+npm run build
 ```
 
 ---
 
-## 🌐 Hosting on Vercel
+## ☁️ Deploying to Vercel
 
-Vercel is designed for serverless web applications. This repository includes complete Vercel configuration files (`vercel.json`, `package.json`, `api/wallet.js`, and `public/index.html`).
-
-### Step-by-Step Deployment:
-
-#### Method A: Deploy via GitHub (Recommended)
-1. Initialize git and push to GitHub:
+### 1-Click Deployment via GitHub
+1. Commit and push this repository to your GitHub account:
    ```bash
-   git init
    git add .
-   git commit -m "Initial commit - Multi-User Digital Wallet"
-   git branch -M main
-   git remote add origin https://github.com/<YOUR_USERNAME>/<YOUR_REPO>.git
+   git commit -m "feat: BlueVault Digital Wallet setup"
    git push -u origin main
    ```
-2. Go to [vercel.com](https://vercel.com) and log in.
-3. Click **"Add New..."** &rarr; **"Project"**.
-4. Select your GitHub repository.
-5. Leave all build settings as default (Framework Preset: **Other**).
-6. Click **"Deploy"**. Vercel will build and deploy the application in under 30 seconds!
-
-#### Method B: Deploy via Vercel CLI
-```bash
-# Install Vercel CLI (if not already installed)
-npm install -g vercel
-
-# Deploy directly from workspace
-vercel
-```
-
-#### Test Web UI Locally Before Deploying:
-```bash
-node server.js
-# Open http://localhost:3000 in your browser
-```
-
----
-
-## 🔒 Concurrency & Deadlock Prevention Details
-
-When multiple threads execute simultaneous transfers between the same wallets:
-- **Thread 1**: Transfers \$50 from Account `ACC101` to `ACC102`
-- **Thread 2**: Transfers \$75 from Account `ACC102` to `ACC101`
-
-Naive locking causes Thread 1 to hold `ACC101` while waiting for `ACC102`, and Thread 2 to hold `ACC102` while waiting for `ACC101` &mdash; resulting in **Deadlock**.
-
-### Solution: Global Partial Lock Ordering
-```java
-UserAccount firstLock = sender.getAccountId().compareTo(recipient.getAccountId()) < 0 
-    ? sender : recipient;
-UserAccount secondLock = (firstLock == sender) ? recipient : sender;
-
-firstLock.getLock().lock();
-try {
-    secondLock.getLock().lock();
-    try {
-        sender.sendTransfer(amount, recipient.getAccountId(), description);
-        recipient.receiveTransfer(amount, sender.getAccountId(), description);
-    } finally {
-        secondLock.getLock().unlock();
-    }
-} finally {
-    firstLock.getLock().unlock();
-}
-```
-Because both threads acquire the locks in identical alphabetical order, **circular wait is impossible**.
+2. Go to [vercel.com](https://vercel.com) and click **"Add New..."** &rarr; **"Project"**.
+3. Import your GitHub repository.
+4. Leave settings as default (**Framework Preset: Vite**, **Output Directory: dist**).
+5. Click **"Deploy"**. Vercel will build both the frontend and serverless API automatically.
