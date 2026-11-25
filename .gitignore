@@ -1,0 +1,23 @@
+# Compiled Java class files
+bin/
+*.class
+
+# Package files
+*.jar
+*.war
+*.ear
+
+# Maven
+target/
+.mvn/
+
+# Node
+node_modules/
+.vercel/
+
+# OS and IDE files
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+.vscode/

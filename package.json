@@ -1,0 +1,19 @@
+{
+  "name": "multi-user-digital-wallet",
+  "version": "1.0.0",
+  "description": "Multi-User Digital Wallet System with OOP Architecture, Concurrency, and Vercel Hosting Support",
+  "main": "api/wallet.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test.js"
+  },
+  "keywords": [
+    "digital-wallet",
+    "java",
+    "oop",
+    "concurrency",
+    "vercel"
+  ],
+  "author": "Antigravity",
+  "license": "MIT"
+}
