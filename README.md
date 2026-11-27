@@ -1,6 +1,6 @@
 # BlueVault Digital Wallet ⚡
 
-A modern, concurrency-safe, multi-user digital wallet system supporting role-based transaction limits, deposits, peer-to-peer transfers, withdrawals, and immutable audit logs. Built for full local execution and seamless cloud deployment on **Vercel**.
+A modern, concurrency-safe, multi-user digital wallet system supporting role-based transaction limits, deposits, peer-to-peer transfers, withdrawals, and immutable audit logs. Built for local execution and seamless cloud hosting on **Render** (via Docker or native Node.js runtime).
 
 ---
 
@@ -20,9 +20,10 @@ A modern, concurrency-safe, multi-user digital wallet system supporting role-bas
   - HMAC-SHA256 authenticated session tokens.
   - Idempotency key tracking to eliminate duplicate submissions.
   - Strict balance conservation and daily outflow limit checks.
-- **Vercel Native**:
-  - Configured with `vercel.json` and serverless API handlers in `api/index.ts`.
-  - Production Vite React frontend served from `dist/`.
+- **Render Ready**:
+  - Multi-stage `Dockerfile` and `.dockerignore`.
+  - Infrastructure-as-code `render.yaml` (Render Blueprint).
+  - Built-in `/api/health` healthcheck endpoint.
 
 ---
 
@@ -60,12 +61,12 @@ A modern, concurrency-safe, multi-user digital wallet system supporting role-bas
 ├── server/
 │   └── walletStore.ts             # Concurrency-safe in-memory wallet store
 ├── server.ts                      # Express API & Vite dev server
-├── api/
-│   └── index.ts                   # Vercel Serverless Function entry point
+├── Dockerfile                     # Multi-stage Docker build for Render
+├── .dockerignore                  # Docker ignore rules
+├── render.yaml                    # Render Blueprint specification
 ├── index.html                     # Vite HTML entry
 ├── vite.config.ts                 # Vite bundler configuration
 ├── tsconfig.json                  # TypeScript compiler settings
-├── vercel.json                    # Vercel deployment routes
 └── package.json                   # Dependencies and scripts
 ```
 
@@ -91,16 +92,46 @@ npm run build
 
 ---
 
-## ☁️ Deploying to Vercel
+## 🚢 Deploying to Render
 
-### 1-Click Deployment via GitHub
-1. Commit and push this repository to your GitHub account:
+### Method 1: Deploy with Docker Runtime (Recommended)
+
+1. Commit and push this repository to GitHub:
    ```bash
    git add .
-   git commit -m "feat: BlueVault Digital Wallet setup"
+   git commit -m "feat: configure Docker for Render hosting"
    git push -u origin main
    ```
-2. Go to [vercel.com](https://vercel.com) and click **"Add New..."** &rarr; **"Project"**.
-3. Import your GitHub repository.
-4. Leave settings as default (**Framework Preset: Vite**, **Output Directory: dist**).
-5. Click **"Deploy"**. Vercel will build both the frontend and serverless API automatically.
+2. Go to your **[Render Dashboard](https://dashboard.render.com)**.
+3. Click **"New +" &rarr; "Web Service"**.
+4. Connect your GitHub repository (`MultiUserWallet`).
+5. Choose runtime: **Docker**.
+6. Set the following settings:
+   - **Environment**: `Docker`
+   - **Region**: Oregon (or your preferred region)
+   - **Instance Type**: Free
+   - **Health Check Path**: `/api/health`
+7. Click **"Deploy Web Service"**.
+   Render will build the Docker container using `Dockerfile` and start the service automatically!
+
+---
+
+### Method 2: Deploy with 1-Click Render Blueprint
+
+1. Push this repository to GitHub.
+2. In Render, click **"New +" &rarr; "Blueprint"**.
+3. Select your repository. Render will automatically read `render.yaml` and configure the service, health check, environment variables, and Docker container with one click!
+
+---
+
+### Method 3: Deploy with Native Node.js Runtime (No Docker required)
+
+If you prefer deploying directly without Docker:
+1. In Render, click **"New +" &rarr; "Web Service"**.
+2. Select your repository.
+3. Choose runtime: **Node**.
+4. Set:
+   - **Build Command**: `npm install && npm run build`
+   - **Start Command**: `npm start`
+   - **Health Check Path**: `/api/health`
+5. Click **"Deploy Web Service"**.

@@ -1,0 +1,12 @@
+node_modules
+dist
+target
+.git
+.gitignore
+.env
+.env.local
+.vercel
+Dockerfile
+render.yaml
+*.log
+README.md
