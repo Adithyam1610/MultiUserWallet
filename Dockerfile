@@ -43,4 +43,4 @@ USER node
 EXPOSE 10000
 
 # Start server
-CMD ["node", "--loader", "tsx", "server.ts"]
+CMD ["npm", "start"]
