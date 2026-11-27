@@ -1,0 +1,6 @@
+{
+  "name": "BlueVault Digital Wallet",
+  "description": "A modern, concurrency-safe multi-user digital wallet system with role-based transaction limits, deposits, peer-to-peer transfers, withdrawals, and transaction history.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
